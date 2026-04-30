@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Specialist Portfolio</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --text: #f8fafc;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --hud-green: #22c55e;
+      --hud-red: #ef4444;
+      --shadow: rgba(0,0,0,0.5);
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --text: #0f172a;
+      --card: #ffffff;
+      --accent: #0ea5e9;
+      --hud-green: #16a34a;
+      --hud-red: #dc2626;
+      --shadow: rgba(0,0,0,0.1);
+    }
+    body {
+      margin: 0;
+      font-family: 'Courier New', Courier, monospace;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+    header {
+      background: linear-gradient(to bottom, var(--card), transparent);
+      padding: 30px 20px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      position: relative;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      text-shadow: 0 0 10px var(--accent);
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: bold;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      transition: all 0.3s;
+    }
+    nav a:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 15px var(--accent);
+    }
+    section {
+      padding: 40px 20px;
+      max-width: 1100px;
+      margin: auto;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 4px;
+      border-left: 4px solid var(--accent);
+      box-shadow: 0 4px 20px var(--shadow);
+      margin-bottom: 15px;
+    }
+    
+    /* Side-by-Side Grid */
+    .command-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 20px;
+    }
+    
+    @media (max-width: 850px) {
+      .command-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-container {
+      background: #000;
+      border: 3px solid var(--hud-green);
+      position: relative;
+      overflow: hidden;
+      margin: 10px 0;
+      cursor: crosshair;
+      user-select: none;
+      width: 100%;
+    }
+    #dogfight-canvas {
+      display: block;
+      background: #001;
+      width: 100%;
+      height: auto;
+    }
+    #radar-game {
+      height: 350px;
+      position: relative;
+      background: radial-gradient(circle, #002200 0%, #000000 100%);
+    }
+    .radar-sweep {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 50%;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--hud-green));
+      transform-origin: left center;
+      animation: sweep 4s linear infinite;
+    }
+    @keyframes sweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .target {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--hud-red);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .game-ui {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: var(--hud-green);
+      font-weight: bold;
+      pointer-events: none;
+      font-size: 0.8rem;
+    }
+    button {
+      background: transparent;
+      border: 2px solid var(--accent);
+      padding: 10px 20px;
+      color: var(--accent);
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 5px 0;
+      font-size: 0.8rem;
+    }
+    button:hover {
+      background: var(--accent);
+      color: #000;
+      box-shadow: 0 0 20px var(--accent);
+    }
+    .toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      padding: 5px 10px;
+    }
+    .jet-img {
+      display: block;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 20px var(--accent);
+      max-width: 100%;
+      height: auto;
+    }
+    footer {
+      text-align: center;
+      padding: 30px;
+      background: var(--card);
+      border-top: 2px solid var(--accent);
+    }
+    .hud-text {
+      color: var(--hud-green);
+      text-shadow: 0 0 5px var(--hud-green);
+    }
+    
+    /* Compact Two-Column for lower sections */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<button class="toggle" onclick="toggleMode()">Toggle Light/Dark Mode</button>
+
+<header>
+  <h1 class="hud-text">My Portfolio!</h1>
+  <p class="hud-text">Graham Barrios | Certified Python Specialist</p>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#dogfight">Dogfight</a>
+    <a href="#certificate">Credentials</a>
+    <a href="#ai">AI Help</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section id="about">
+  <h2 class="hud-text">Mission Briefing & Radar Ops</h2>
+  <div class="card">
+    <p>I am a certified Python specialist with experience in building applications, automating workflows, and analyzing data. I focus on writing clean, efficient, and scalable code, while being creative in the process. I enjoy designing games, and a fun fact about me is I am a huge fighter jet enthusiast. In the future, I would like to master using the powerful game engine Unreal Engine 5.</p>
+  </div>
+  
+  <div class="command-grid">
+    <!-- Left: F-22 and Description -->
+    <div>
+      <img src="https://preview.redd.it/f-22-raptor-v0-qcb205merd0e1.jpeg?auto=webp&s=474a76cf2dc77b27ec5c144645e571c8657f1c0f" class="jet-img" alt="F-22 Raptor">
+      <p style="font-size: 0.85rem; margin-top: 10px;">
+        The F-22 Raptor is a fifth-generation stealth fighter jet designed for air superiority. It's one of my favorite fighter jets because of its stealth capability, supersonic cruising, and cool-looking exterior.
+      </p>
+      <button onclick="window.open('https://www.geo-fs.com/', '_blank')">Launch Flight Sim</button>
+    </div>
+    
+    <!-- Right: Radar Minigame -->
+    <div>
+      <div class="game-container" id="radar-game">
+        <div class="radar-sweep"></div>
+        <div class="game-ui" id="radar-stats">TARGETS: 0 | TIME: 30s</div>
+      </div>
+      <button onclick="startRadarGame()" style="width: 100%;">Engage Radar Ops</button>
+    </div>
+  </div>
+</section>
+
+<section id="dogfight">
+  <h2 class="hud-text">Dogfight Combat Simulator</h2>
+  <div class="game-container">
+    <canvas id="dogfight-canvas" width="800" height="400"></canvas>
+    <div class="game-ui" id="dogfight-stats">SCORE: 0 | HEALTH: 100%</div>
+  </div>
+  <button onclick="startDogfight()">Initialize Combat</button>
+  <p style="font-size: 0.8rem; margin-top: 5px;">Controls: Use <strong>Arrow Keys</strong> to maneuver and <strong>Space</strong> to fire. Dogfighting is one my favorite things to do in video games, so I thought it would be nice to include a game to demonstrate that. It may be simple, but dogfighting in games like War Thunder and DCS are way different and way better.</p>
+</section>
+
+<div class="info-grid" style="max-width: 1100px; margin: auto; padding: 0 20px 40px 20px;">
+  <section id="certificate" style="padding: 0; opacity: 1; transform: none;">
+    <h2 class="hud-text">Python Certification</h2>
+    <div class="card">
+      <p style="font-size: 0.9rem;">I have successfully completed the Python certification from Knowledge Pillars! View my certificate here.</p>
+      <button onclick="window.open('https://platform.knowledge-pillars.com/c/69d7feaea5b5151209372db7', '_blank')">View Certificate</button>
+    </div>
+  </section>
+
+  <section id="ai" style="padding: 0; opacity: 1; transform: none;">
+    <h2 class="hud-text">How AI Helped</h2>
+    <div class="card">
+      <ul style="font-size: 0.9rem; padding-left :20px;">
+        </ul>I used Manus AI for generally putting together the website, but all design ideas were made by me. I don't use AI to do my work <strong>for me</strong>; I use it to minimize work while allowing me to focus on the design and finishing touches of the product. For example, this website!</ul>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<section id="contact" style="padding-top: 0;">
+  <h2 class="hud-text">Contact</h2>
+  <div class="card">
+    <p style="font-size: 0.9rem;">Email: graham_barrios@s.thevillageschool.com</p>
+    <p style="font-size: 0.9rem;">GitHub: https://github.com/grahambarrios-source</p>
+  </div>
+</section>
+
+<footer>
+  <p class="hud-text" style="font-size: 0.8rem;">© 2026 Graham Barrios | Python Specialist Portfolio</p>
+</footer>
+
+<script>
+  // Theme Toggle
+  function toggleMode() {
+    document.body.classList.toggle('light');
+    localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
+  }
+
+  // Intersection Observer for sections
+  window.onload = function() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') document.body.classList.add('light');
+
+    const sections = document.querySelectorAll('section');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    sections.forEach(section => observer.observe(section));
+  };
+
+  // --- Dogfight Game Logic ---
+  const canvas = document.getElementById('dogfight-canvas');
+  const ctx = canvas.getContext('2d');
+  let score = 0, health = 100, gameActive = false;
+  let player = { x: 50, y: 200, size: 20 };
+  let bullets = [], enemies = [];
+  let keys = {};
+
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (gameActive && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', e => keys[e.code] = false);
+
+  document.addEventListener('mousedown', (e) => {
+    const gameBox = document.getElementById('dogfight-canvas').parentElement;
+    const startBtn = document.querySelector('button[onclick="startDogfight()"]');
+    if (gameActive && !gameBox.contains(e.target) && !startBtn.contains(e.target)) {
+      gameActive = false;
+      setTimeout(() => alert("COMBAT PAUSED. Scroll unlocked. Click 'Initialize Combat' to resume."), 10);
+    }
+  });
+
+  function startDogfight() {
+    if (gameActive) return;
+    setTimeout(() => {
+      gameActive = true;
+      score = 0; health = 100;
+      enemies = []; bullets = [];
+      gameLoop();
+    }, 50);
+  }
+
+  function gameLoop() {
+    if (!gameActive) return;
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  function update() {
+    if (keys['ArrowUp'] && player.y > 0) player.y -= 5;
+    if (keys['ArrowDown'] && player.y < canvas.height - player.size) player.y += 5;
+    if (keys['ArrowLeft'] && player.x > 0) player.x -= 5;
+    if (keys['ArrowRight'] && player.x < canvas.width - player.size) player.x += 5;
+    if (keys['Space']) {
+        if (bullets.length < 5) bullets.push({x: player.x + player.size, y: player.y + player.size/2});
+        keys['Space'] = false;
+    }
+
+    bullets.forEach((b, i) => {
+      b.x += 10;
+      if (b.x > canvas.width) bullets.splice(i, 1);
+    });
+
+    if (Math.random() < 0.02) enemies.push({x: canvas.width, y: Math.random()*(canvas.height-20), speed: 3 + Math.random()*3});
+
+    enemies.forEach((e, i) => {
+      e.x -= e.speed;
+      if (e.x < -20) enemies.splice(i, 1);
+      
+      bullets.forEach((b, bi) => {
+        if (b.x > e.x && b.x < e.x + 20 && b.y > e.y && b.y < e.y + 20) {
+          enemies.splice(i, 1);
+          bullets.splice(bi, 1);
+          score += 100;
+        }
+      });
+
+      if (player.x < e.x + 20 && player.x + player.size > e.x && player.y < e.y + 20 && player.y + player.size > e.y) {
+        enemies.splice(i, 1);
+        health -= 10;
+        if (health <= 0) {
+          gameActive = false;
+          alert("MISSION FAILED. SCORE: " + score);
+        }
+      }
+    });
+
+    document.getElementById('dogfight-stats').innerText = `SCORE: ${score} | HEALTH: ${health}%`;
+  }
+
+  function draw() {
+    ctx.fillStyle = '#001';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(player.x, player.y);
+    ctx.lineTo(player.x + player.size, player.y + player.size/2);
+    ctx.lineTo(player.x, player.y + player.size);
+    ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    bullets.forEach(b => ctx.fillRect(b.x, b.y, 5, 2));
+    ctx.fillStyle = '#ef4444';
+    enemies.forEach(e => ctx.fillRect(e.x, e.y, 20, 20));
+  }
+
+  // --- Radar Game Logic ---
+  let radarScore = 0, timeLeft = 30, radarActive = false;
+  const radarContainer = document.getElementById('radar-game');
+
+  function startRadarGame() {
+    if (radarActive) return;
+    radarActive = true; radarScore = 0; timeLeft = 30;
+    const timer = setInterval(() => {
+      timeLeft--;
+      document.getElementById('radar-stats').innerText = `TARGETS: ${radarScore} | TIME: ${timeLeft}s`;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        radarActive = false;
+        alert("RADAR OPS COMPLETE. TARGETS NEUTRALIZED: " + radarScore);
+        document.querySelectorAll('.target').forEach(t => t.remove());
+      }
+    }, 1000);
+    spawnTarget();
+  }
+
+  function spawnTarget() {
+    if (!radarActive) return;
+    const target = document.createElement('div');
+    target.className = 'target';
+    target.style.left = Math.random() * 90 + 5 + '%';
+    target.style.top = Math.random() * 90 + 5 + '%';
+    target.onclick = function() {
+      radarScore++;
+      this.remove();
+      spawnTarget();
+    };
+    radarContainer.appendChild(target);
+    if (Math.random() > 0.5) setTimeout(spawnTarget, 500);
+  }
+</script>
+
+</body>
+</html>
